@@ -27,7 +27,7 @@ export function PaywallGate({ children }: { children: ReactNode }) {
             if (active) void payForToday('phone_restore');
           });
         }
-      } catch {}
+      } catch { }
     }
   }, [paidToday, payForToday]);
 
@@ -103,9 +103,13 @@ export function PaymentDialog({ onClose, onPaid }: { onClose: () => void; onPaid
     try {
       const active = await checkPhonePaymentStatus(clean);
       if (active) {
+        try {
+          localStorage.setItem('edumind_user_phone', clean);
+        } catch {}
         await payForToday('phone_' + clean);
+        setPhoneMessage('🎉 Active Daily Pass restored! Welcome back.');
         setDone(true);
-        setTimeout(() => onPaid(), 1000);
+        setTimeout(() => onPaid(), 1200);
       } else {
         setPhoneMessage('No active pass found for today for this phone number.');
       }
